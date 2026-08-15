@@ -1,0 +1,206 @@
+﻿@model InventoryStockAssessment.ViewModels.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container mt-4">
+
+    <div>
+
+        <a asp-action="AddMovement"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary me-2">
+            Add Movement
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+            Back to Products
+        </a>
+
+    </div>
+
+    <!-- Product Information -->
+
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">Product Information</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>SKU</strong>
+
+                    <div>
+                        @Model.Sku
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Product Name</strong>
+
+                    <div>
+                        @Model.Name
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Reorder Level</strong>
+
+                    <div>
+                        @Model.ReorderLevel
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Current Stock</strong>
+
+                    <div>
+                        <span class="fs-4">
+                            @Model.CurrentStock
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="col-md-12 mb-3">
+
+                    <strong>Description</strong>
+
+                    <div>
+                        @(string.IsNullOrWhiteSpace(Model.Description)
+                            ? "No description available."
+                            : Model.Description)
+                    </div>
+
+                </div>
+
+                <div class="col-md-12">
+
+                    <strong>Status</strong>
+
+                    <div class="mt-1">
+
+                        @if (Model.IsLowStock)
+                        {
+                            <span class="badge bg-danger">
+                                Low Stock
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">
+                                In Stock
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Stock Movement History -->
+
+    <div class="card">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                Stock Movement History
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (!Model.Movements.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    No stock movements found.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Note</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var movement in Model.Movements)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @movement.CreatedUtc.ToLocalTime()
+                                    </td>
+
+                                    <td>
+
+                                        @if (movement.Type == "In")
+                                        {
+                                            <span class="badge bg-success">
+                                                IN
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                OUT
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @movement.Quantity
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(movement.Note)
+                                            ? "-"
+                                            : movement.Note)
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
